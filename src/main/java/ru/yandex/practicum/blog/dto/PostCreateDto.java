@@ -1,5 +1,7 @@
 package ru.yandex.practicum.blog.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 import java.util.List;
 
 /**
@@ -8,8 +10,8 @@ import java.util.List;
  * @project my-blog-back-app
  */
 public record PostCreateDto(
-        String title,
-        String text,
+        @NotBlank String title,
+        @NotBlank String text,
         List<String> tags
 ) {
 }

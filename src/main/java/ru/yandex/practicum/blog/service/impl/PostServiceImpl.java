@@ -1,0 +1,115 @@
+package ru.yandex.practicum.blog.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import ru.yandex.practicum.blog.dto.PagePostDto;
+import ru.yandex.practicum.blog.dto.PostCreateDto;
+import ru.yandex.practicum.blog.dto.PostEditDto;
+import ru.yandex.practicum.blog.dto.PostResponseDto;
+import ru.yandex.practicum.blog.exception.PostNotFoundException;
+import ru.yandex.practicum.blog.mapper.PostMapper;
+import ru.yandex.practicum.blog.model.Post;
+import ru.yandex.practicum.blog.repository.PostRepository;
+import ru.yandex.practicum.blog.service.PostService;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author Andrew Vilkov
+ * @created 01.12.2026 - 10:11
+ * @project my-blog-back-app
+ */
+@Transactional(readOnly = true)
+@Service
+@RequiredArgsConstructor
+public class PostServiceImpl implements PostService {
+    private final PostMapper postMapper;
+    private final PostRepository repository;
+
+    @Override
+    public PagePostDto findAll(String search, Pageable pageable) {
+        PostSearchAttribute searchAttr = getSearchAttr(search);
+        Page<Post> postPage = repository.findWithFilters(searchAttr.text, searchAttr.tags, pageable);
+
+        return postMapper.toPageDto(postPage);
+    }
+
+    @Transactional
+    @Override
+    public PostResponseDto create(PostCreateDto createDto) {
+        Post entity = postMapper.toEntity(createDto);
+        Post saved = repository.save(entity);
+        return postMapper.toDto(saved);
+    }
+
+    @Transactional
+    @Override
+    public void delete(Long id) {
+        repository.deleteById(id);
+    }
+
+    @Transactional
+    @Override
+    public Long addLikeToPostById(Long id) {
+        Post post = getPostThrowNotFoundExceptionById(id);
+        Long oldLikesCount = post.getLikesCount();
+        post.setLikesCount(++oldLikesCount);
+        Post saved = repository.save(post);
+
+        return saved.getLikesCount();
+    }
+
+    @Override
+    public PostResponseDto findById(Long id) {
+        Post post = getPostThrowNotFoundExceptionById(id);
+
+        return postMapper.toDto(post);
+    }
+
+    @Transactional
+    @Override
+    public PostResponseDto edit(Long id, PostEditDto editDto) {
+        Post post = getPostThrowNotFoundExceptionById(id);
+        postMapper.partialUpdate(post, editDto);
+        Post saved = repository.save(post);
+
+        return postMapper.toDto(saved);
+    }
+
+    private Post getPostThrowNotFoundExceptionById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new PostNotFoundException(id));
+    }
+
+    private PostSearchAttribute getSearchAttr(String search) {
+        String[] split = search.split("\\s+");
+        List<String> searchText = new ArrayList<>();
+        List<String> searchTag = new ArrayList<>();
+
+        for (String str : split) {
+            if (!StringUtils.hasText(str)) {
+                continue;
+            }
+            if (str.startsWith("#")) {
+                searchTag.add(str.substring(1));
+            } else {
+                searchText.add(str);
+            }
+        }
+        return new PostSearchAttribute(
+                String.join(" ", searchText),
+                searchTag
+        );
+    }
+
+    private record PostSearchAttribute(
+            String text,
+            List<String> tags
+    ) {
+    }
+}

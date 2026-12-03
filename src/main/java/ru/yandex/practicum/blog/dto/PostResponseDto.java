@@ -8,11 +8,11 @@ import java.util.List;
  * @project my-blog-back-app
  */
 public record PostResponseDto(
-        long id,
+        Long id,
         String title,
         String text,
         List<String> tags,
         long likesCount,
-        long commentsCount
+        int commentsCount
 ) {
 }

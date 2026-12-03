@@ -23,6 +23,7 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 
     implementation(platform(libs.spring.bom))
+    implementation(platform(libs.jackson.bom))
     implementation(libs.guava)
     implementation(libs.spring.webmvc)
     implementation(libs.spring.data.jdbc)
@@ -32,6 +33,10 @@ dependencies {
     implementation(libs.jackson.annotations)
     implementation(libs.mapstruct)
     implementation(libs.lombok)
+    implementation(libs.hibernate.validator)
+
+
+    providedCompile(libs.jakarta.validation.api)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.

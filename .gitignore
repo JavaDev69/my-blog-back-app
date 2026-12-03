@@ -1,5 +1,38 @@
-# Ignore Gradle project-specific cache directory
-.gradle
+# Gradle and Java build output
+.gradle/
+build/
+*.class
 
-# Ignore Gradle build output directory
-build
+# IntelliJ IDEA, VS Code and Eclipse
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+/out/
+/bin/
+
+# Operating system metadata
+.DS_Store
+._*
+Thumbs.db
+[Dd]esktop.ini
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Logs, JVM diagnostics and editor backups
+*.log
+*.hprof
+hs_err_pid*
+*.swp
+*.swo
+*~
