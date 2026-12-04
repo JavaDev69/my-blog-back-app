@@ -50,7 +50,7 @@ public class PostController {
     }
 
     @PutMapping("/{id}")
-    public PostResponseDto editById(@PathVariable("id") Long id, @RequestBody PostEditDto editDto) {
+    public PostResponseDto editById(@PathVariable("id") Long id, @Valid @RequestBody PostEditDto editDto) {
         return postService.edit(id, editDto);
     }
 

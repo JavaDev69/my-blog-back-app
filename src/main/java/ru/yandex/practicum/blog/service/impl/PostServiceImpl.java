@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import ru.yandex.practicum.blog.dto.PagePostDto;
@@ -33,6 +34,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository repository;
 
     @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PagePostDto findAll(String search, Pageable pageable) {
         PostSearchAttribute searchAttr = getSearchAttr(search);
         Page<PostWithCommentsCount> postPage =
