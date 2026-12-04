@@ -21,7 +21,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             SELECT *
             FROM posts
             WHERE tags @> CAST(:tags AS varchar[])
-            AND LOWER(text) LIKE LOWER(CONCAT('%', :search,'%'))
+            AND LOWER(title) LIKE LOWER(CONCAT('%', :search,'%'))
             ORDER BY id
             LIMIT :limit
             OFFSET :offset
@@ -36,7 +36,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             SELECT COUNT(*)
             FROM posts
             WHERE tags @> CAST(:tags AS varchar[])
-            AND LOWER(text) LIKE LOWER(CONCAT('%',:search,'%'))
+            AND LOWER(title) LIKE LOWER(CONCAT('%',:search,'%'))
             """)
     long countWithFilters(@Param("search") String search, @Param("tags") String[] tags);
 
