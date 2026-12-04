@@ -24,15 +24,14 @@ dependencies {
 
     implementation(platform(libs.spring.bom))
     implementation(platform(libs.jackson.bom))
-    implementation(libs.guava)
     implementation(libs.spring.webmvc)
     implementation(libs.spring.data.jdbc)
-    implementation(libs.servlet.api)
+    providedCompile(libs.servlet.api)
     implementation(libs.jackson.databind)
     implementation(libs.jackson.core)
     implementation(libs.jackson.annotations)
     implementation(libs.mapstruct)
-    implementation(libs.lombok)
+    compileOnly(libs.lombok)
     implementation(libs.hibernate.validator)
     implementation(libs.jakarta.validation.api)
 }

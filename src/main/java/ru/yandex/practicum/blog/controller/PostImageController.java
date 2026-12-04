@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import ru.yandex.practicum.blog.service.ImageFacade;
+import ru.yandex.practicum.blog.service.ImageService;
 
 /**
  * @author Andrew Vilkov
@@ -18,21 +18,21 @@ import ru.yandex.practicum.blog.service.ImageFacade;
  * @project my-blog-back-app
  */
 @RequiredArgsConstructor
-@RequestMapping("/api/posts/{id}/image")
+@RequestMapping("/api/posts/{postId}/image")
 @RestController
 public class PostImageController {
-    private final ImageFacade imageFacade;
+    private final ImageService imageService;
 
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public void changeImageByPostId(@PathVariable("id") Long id,
+    public void changeImageByPostId(@PathVariable("postId") Long postId,
                                     @RequestPart("image") MultipartFile image) {
 
-        imageFacade.save(id, image);
+        imageService.save(postId, image);
     }
 
     @GetMapping(produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public Resource getImageByPostId(@PathVariable("id") Long id) {
-        return imageFacade.getImageByPostId(id);
+    public Resource getImageByPostId(@PathVariable("postId") Long postId) {
+        return imageService.getImageByPostId(postId);
     }
 
 }

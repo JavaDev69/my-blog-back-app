@@ -3,12 +3,14 @@ package ru.yandex.practicum.blog.controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.yandex.practicum.blog.dto.PostResponseDto;
+import ru.yandex.practicum.blog.dto.CommentDto;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
+ * Специальный маршрут маскирует дефект клиента
+ *
  * @author Andrew Vilkov
  * @created 03.12.2026 - 14:12
  * @project my-blog-back-app
@@ -25,7 +27,7 @@ public class CommentUndefinedController {
      * @return пустой список
      */
     @GetMapping
-    public List<PostResponseDto> undefined() {
+    public List<CommentDto> undefined() {
         return Collections.emptyList();
     }
 }

@@ -8,8 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.yandex.practicum.blog.exception.BlogAppException;
 import ru.yandex.practicum.blog.exception.PostImageNotFoundException;
+import ru.yandex.practicum.blog.exception.PostNotFoundException;
 import ru.yandex.practicum.blog.model.PostImage;
 import ru.yandex.practicum.blog.repository.ImageRepository;
+import ru.yandex.practicum.blog.repository.PostRepository;
 import ru.yandex.practicum.blog.service.ImageService;
 
 import java.io.IOException;
@@ -23,22 +25,25 @@ import java.io.IOException;
 @Service
 public class ImageServiceImpl implements ImageService {
     private final ImageRepository imageRepository;
+    private final PostRepository postRepository;
 
     @Transactional
     @Override
-    public void save(Long id, MultipartFile image) {
+    public void save(Long postId, MultipartFile image) {
         if (image.isEmpty()) {
-            throw new BlogAppException("Image is empty");
+            throw new IllegalArgumentException("Image is empty");
         }
         PostImage postImage = mapToPostImage(image);
-        postImage.setPostId(id);
-        imageRepository.deleteByPostId(id);
+        postImage.setPostId(postId);
+
+        postRepository.lockIdForImageUpdate(postId)
+                .orElseThrow(() -> new PostNotFoundException(postId));
         imageRepository.save(postImage);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public Resource getImage(Long id) {
+    public Resource getImageByPostId(Long id) {
         PostImage image = imageRepository.getByPostId(id)
                 .orElseThrow(() -> new PostImageNotFoundException(id));
         return new ByteArrayResource(image.getContent());

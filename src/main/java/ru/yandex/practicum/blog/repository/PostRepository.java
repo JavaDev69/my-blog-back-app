@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import ru.yandex.practicum.blog.model.Post;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author Andrew Vilkov
@@ -53,4 +54,12 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
 
         return new PageImpl<>(posts, pageable, total);
     }
+
+    @Query("""
+            SELECT id
+            FROM posts
+            WHERE id = :postId
+            FOR NO KEY UPDATE
+            """)
+    Optional<Long> lockIdForImageUpdate(@Param("postId") Long postId);
 }

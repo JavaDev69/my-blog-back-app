@@ -11,6 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 public interface ImageService {
     void save(Long id, MultipartFile image);
 
-    Resource getImage(Long id);
+    Resource getImageByPostId(Long id);
 
 }
