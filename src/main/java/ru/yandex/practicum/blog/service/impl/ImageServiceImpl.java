@@ -33,12 +33,21 @@ public class ImageServiceImpl implements ImageService {
         if (image.isEmpty()) {
             throw new IllegalArgumentException("Image is empty");
         }
-        PostImage postImage = mapToPostImage(image);
-        postImage.setPostId(postId);
 
         postRepository.lockIdForImageUpdate(postId)
                 .orElseThrow(() -> new PostNotFoundException(postId));
-        imageRepository.save(postImage);
+
+        PostImage postImage = imageRepository.getByPostId(postId)
+                .orElseGet(() -> newImageForPost(postId));
+
+        try {
+            postImage.setFilename(image.getOriginalFilename());
+            postImage.setContent(image.getBytes());
+
+            imageRepository.save(postImage);
+        } catch (IOException e) {
+            throw new BlogAppException("Ошибка маппинга картинки", e);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -49,14 +58,9 @@ public class ImageServiceImpl implements ImageService {
         return new ByteArrayResource(image.getContent());
     }
 
-    private PostImage mapToPostImage(MultipartFile image) {
-        try {
-            PostImage postImage = new PostImage();
-            postImage.setFilename(image.getOriginalFilename());
-            postImage.setContent(image.getBytes());
-            return postImage;
-        } catch (IOException e) {
-            throw new BlogAppException("Ошибка маппинга картинки", e);
-        }
+    private PostImage newImageForPost(Long postId) {
+        PostImage postImage = new PostImage();
+        postImage.setPostId(postId);
+        return postImage;
     }
 }

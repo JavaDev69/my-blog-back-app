@@ -11,8 +11,7 @@ import java.util.Optional;
  * @project my-blog-back-app
  */
 public interface ImageRepository extends CrudRepository<PostImage, Long> {
-    Optional<PostImage> getByPostId(Long postId);
 
-    void deleteByPostId(Long id);
+    Optional<PostImage> getByPostId(Long postId);
 
 }

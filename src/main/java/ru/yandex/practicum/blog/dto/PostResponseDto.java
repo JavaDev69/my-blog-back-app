@@ -13,6 +13,6 @@ public record PostResponseDto(
         String text,
         List<String> tags,
         long likesCount,
-        int commentsCount
+        long commentsCount
 ) {
 }

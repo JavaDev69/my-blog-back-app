@@ -3,11 +3,9 @@ package ru.yandex.practicum.blog.model;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -24,6 +22,4 @@ public class Post {
     private String text;
     private Long likesCount;
     private List<String> tags;
-    @MappedCollection(idColumn = "post_id")
-    private Set<Comment> comments;
 }

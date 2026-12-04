@@ -13,6 +13,7 @@ import ru.yandex.practicum.blog.dto.PostResponseDto;
 import ru.yandex.practicum.blog.exception.PostNotFoundException;
 import ru.yandex.practicum.blog.mapper.PostMapper;
 import ru.yandex.practicum.blog.model.Post;
+import ru.yandex.practicum.blog.model.PostWithCommentsCount;
 import ru.yandex.practicum.blog.repository.PostRepository;
 import ru.yandex.practicum.blog.service.PostService;
 
@@ -34,7 +35,8 @@ public class PostServiceImpl implements PostService {
     @Override
     public PagePostDto findAll(String search, Pageable pageable) {
         PostSearchAttribute searchAttr = getSearchAttr(search);
-        Page<Post> postPage = repository.findWithFilters(searchAttr.text, searchAttr.tags, pageable);
+        Page<PostWithCommentsCount> postPage =
+                repository.findWithFilters(searchAttr.text, searchAttr.tags, pageable);
 
         return postMapper.toPageDto(postPage);
     }
@@ -56,17 +58,13 @@ public class PostServiceImpl implements PostService {
     @Transactional
     @Override
     public Long addLikeToPostById(Long id) {
-        Post post = getPostThrowNotFoundExceptionById(id);
-        Long oldLikesCount = post.getLikesCount();
-        post.setLikesCount(++oldLikesCount);
-        Post saved = repository.save(post);
-
-        return saved.getLikesCount();
+        return repository.incrementLikes(id)
+                .orElseThrow(() -> new PostNotFoundException(id));
     }
 
     @Override
     public PostResponseDto findById(Long id) {
-        Post post = getPostThrowNotFoundExceptionById(id);
+        PostWithCommentsCount post = getPostWithCommentsById(id);
 
         return postMapper.toDto(post);
     }
@@ -74,15 +72,20 @@ public class PostServiceImpl implements PostService {
     @Transactional
     @Override
     public PostResponseDto edit(Long id, PostEditDto editDto) {
-        Post post = getPostThrowNotFoundExceptionById(id);
+        Post post = getPostById(id);
         postMapper.partialUpdate(post, editDto);
-        Post saved = repository.save(post);
-
+        repository.save(post);
+        PostWithCommentsCount saved = getPostWithCommentsById(id);
         return postMapper.toDto(saved);
     }
 
-    private Post getPostThrowNotFoundExceptionById(Long id) {
+    private Post getPostById(Long id) {
         return repository.findById(id)
+                .orElseThrow(() -> new PostNotFoundException(id));
+    }
+
+    private PostWithCommentsCount getPostWithCommentsById(Long id) {
+        return repository.findByIdShort(id)
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 

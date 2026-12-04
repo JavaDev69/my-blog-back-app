@@ -17,6 +17,7 @@ import ru.yandex.practicum.blog.dto.PostCreateDto;
 import ru.yandex.practicum.blog.dto.PostEditDto;
 import ru.yandex.practicum.blog.dto.PostResponseDto;
 import ru.yandex.practicum.blog.model.Post;
+import ru.yandex.practicum.blog.model.PostWithCommentsCount;
 
 import java.util.List;
 
@@ -30,34 +31,22 @@ import java.util.List;
         unmappedSourcePolicy = ReportingPolicy.WARN
 )
 public interface PostMapper {
-
-    @Mapping(target = "id", source = "id")
-    @Mapping(target = "title", source = "title")
-    @Mapping(target = "text", source = "text")
-    @Mapping(target = "tags", source = "tags")
-    @Mapping(target = "likesCount", source = "likesCount")
-    @Mapping(target = "commentsCount", expression = "java(post.getComments().size())")
-    @BeanMapping(ignoreUnmappedSourceProperties = "comments")
+    @Mapping(target = "commentsCount", constant = "0L")
     PostResponseDto toDto(Post post);
 
+    PostResponseDto toDto(PostWithCommentsCount post);
+
     @Named("shortPost")
-    @Mapping(target = "id", source = "id")
-    @Mapping(target = "title", source = "title")
     @Mapping(target = "text", source = "text", qualifiedByName = "toShortText")
-    @Mapping(target = "tags", source = "tags")
-    @Mapping(target = "likesCount", source = "likesCount")
-    @Mapping(target = "commentsCount", expression = "java(post.getComments().size())")
-    @BeanMapping(ignoreUnmappedSourceProperties = "comments")
-    PostResponseDto toShortDto(Post post);
+    PostResponseDto toShortDto(PostWithCommentsCount post);
 
     @IterableMapping(
             qualifiedByName = "shortPost",
             nullValueMappingStrategy = NullValueMappingStrategy.RETURN_NULL)
-    List<PostResponseDto> toDto(List<Post> post);
+    List<PostResponseDto> toDto(List<PostWithCommentsCount> post);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "likesCount", constant = "0L")
-    @Mapping(target = "comments", expression = "java(java.util.Collections.emptySet())")
     Post toEntity(PostCreateDto dto);
 
     @Mapping(target = "hasNext", expression = "java(page.hasNext())")
@@ -66,13 +55,11 @@ public interface PostMapper {
     @Mapping(target = "posts", source = "content", defaultExpression = "java(java.util.Collections.emptyList())")
     @BeanMapping(unmappedSourcePolicy = ReportingPolicy.IGNORE)
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_NULL)
-    PagePostDto toPageDto(Page<Post> page);
+    PagePostDto toPageDto(Page<PostWithCommentsCount> page);
 
-    @BeanMapping(
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", source = "id", ignore = true)
     @Mapping(target = "likesCount", ignore = true)
-    @Mapping(target = "comments", ignore = true)
     void partialUpdate(@MappingTarget Post post, PostEditDto dto);
 
     @Named("toShortText")

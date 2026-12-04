@@ -1,5 +1,7 @@
 package ru.yandex.practicum.blog.dto;
 
+import jakarta.validation.constraints.PositiveOrZero;
+
 import java.util.List;
 
 /**
@@ -8,7 +10,7 @@ import java.util.List;
  * @project my-blog-back-app
  */
 public record PostEditDto(
-        Long id,
+        @PositiveOrZero Long id,
         String title,
         String text,
         List<String> tags

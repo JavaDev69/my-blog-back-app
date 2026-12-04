@@ -25,7 +25,7 @@ import javax.sql.DataSource;
  */
 @EnableTransactionManagement
 @Configuration
-@EnableJdbcRepositories(basePackages = "ru.yandex.practicum.blog.repository")
+@EnableJdbcRepositories(basePackages = "ru.yandex.practicum.blog")
 public class JdbcConfig extends AbstractJdbcConfiguration {
 
     @Bean

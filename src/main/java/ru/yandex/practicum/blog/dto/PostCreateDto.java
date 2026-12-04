@@ -1,6 +1,7 @@
 package ru.yandex.practicum.blog.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.validator.constraints.Length;
 
 import java.util.List;
 
@@ -10,8 +11,8 @@ import java.util.List;
  * @project my-blog-back-app
  */
 public record PostCreateDto(
-        @NotBlank String title,
+        @NotBlank @Length(max = 50, min = 1) String title,
         @NotBlank String text,
-        List<String> tags
+        List<@Length(min = 1, max = 32) String> tags
 ) {
 }
