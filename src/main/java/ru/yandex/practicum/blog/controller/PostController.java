@@ -31,7 +31,7 @@ public class PostController {
 
     @GetMapping
     public PagePostDto findAll(
-            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "search", defaultValue = "", required = false) String search,
             Pageable pageable) {
         return postService.findAll(search, pageable);
     }
