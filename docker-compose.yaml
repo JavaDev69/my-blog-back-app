@@ -1,0 +1,22 @@
+services:
+  blog-db:
+    image: postgres:19.0
+    container_name: blog-db
+    hostname: blog-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: blog_db
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: dbpass
+    healthcheck:
+      test: ps_isready -q -d "$$POSTGRES_DB" -U "$$POSTGRES_USER"
+      timeout: 5s
+      interval: 5s
+      retries: 10
+    networks:
+      - blog-net
+
+networks:
+  blog-net:
+    driver: bridge
