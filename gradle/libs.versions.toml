@@ -16,6 +16,9 @@ hibernate-validator = "9.2.0.Final"
 jakarta-validation-api = "3.1.1"
 aspectj = "1.9.27"
 logback = "1.6.8"
+mockito = "5.25.0"
+hamcrest = "3.0"
+json-path = "3.0.0"
 
 [libraries]
 spring-bom = { module = "org.springframework:spring-framework-bom", version.ref = "spring" }
@@ -23,6 +26,9 @@ jackson-bom = { group = "tools.jackson", name = "jackson-bom", version.ref = "ja
 
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 spring-webmvc = { module = "org.springframework:spring-webmvc" }
+spring-test = { module = "org.springframework:spring-test" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 spring-data-jdbc = { module = "org.springframework.data:spring-data-jdbc", version.ref = "spring-data-jdbc" }
 h2database = { module = "com.h2database:h2", version.ref = "h2database" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
@@ -40,3 +46,5 @@ jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api",
 aspectjrt = { module = "org.aspectj:aspectjrt", version.ref = "aspectj" }
 aspectjweaver = { module = "org.aspectj:aspectjweaver", version.ref = "aspectj" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
+json-path = { module = "com.jayway.jsonpath:json-path", version.ref = "json-path" }

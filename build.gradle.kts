@@ -18,9 +18,16 @@ dependencies {
 
     runtimeOnly(libs.postgresql)
     compileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
+    testCompileOnly(libs.lombok)
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.h2database)
+    testImplementation(libs.spring.test)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.mockito.junit.jupiter)
+    testImplementation(libs.hamcrest)
+    testImplementation(libs.json.path)
 
     testRuntimeOnly(libs.junit.platform.launcher)
 
