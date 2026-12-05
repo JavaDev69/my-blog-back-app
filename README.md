@@ -8,7 +8,7 @@ REST API блога позволяет создавать и редактиро�
 - Приложение написано на **Java 21**. **Spring MVC** направляет HTTP-запросы в контроллеры, а Jackson читает и формирует
   JSON.
 - **Spring Data JDBC и PostgreSQL** отвечают за хранение постов, комментариев и изображений. При запуске приложение
-  создаёт таблицы по `schema.sql`.
+  создаёт таблицы по [schema.sql](src/main/resources/schema.sql).
 - **Jakarta Validation и Hibernate Validator** проверяют входные данные. MapStruct преобразует модели в DTO, а Lombok
   генерирует конструкторы и методы доступа.
 - **Gradle Wrapper** собирает приложение в WAR для развёртывания в Apache Tomcat.

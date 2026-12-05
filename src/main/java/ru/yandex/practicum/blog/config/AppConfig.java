@@ -1,6 +1,7 @@
 package ru.yandex.practicum.blog.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.context.annotation.PropertySource;
 
 /**
@@ -9,8 +10,12 @@ import org.springframework.context.annotation.PropertySource;
  * @project my-blog-back-app
  */
 @Configuration
-@PropertySource(value = "classpath:application.properties", encoding = "UTF-8", ignoreResourceNotFound = true)
-@PropertySource(value = "file:${user.home}/Developer/yandex/my-blog-back-app/.env", encoding = "UTF-8", ignoreResourceNotFound = true)
+@PropertySource(value = "classpath:application.properties", encoding = "UTF-8")
+@PropertySource(
+        value = "file:${user.home}/Developer/yandex/my-blog-back-app/.env",
+        encoding = "UTF-8",
+        ignoreResourceNotFound = true)
+@EnableAspectJAutoProxy
 public class AppConfig {
 
 }

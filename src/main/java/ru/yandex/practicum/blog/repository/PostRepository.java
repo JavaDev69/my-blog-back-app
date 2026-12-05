@@ -18,24 +18,26 @@ import java.util.Optional;
  * @project my-blog-back-app
  */
 public interface PostRepository extends ListCrudRepository<Post, Long> {
-    String SELECT_POST_WITH_FILTER = """
-             FROM posts p
+
+    @Query("""
+            SELECT p.*, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_count
+            FROM posts p
             WHERE tags @> CAST(:tags AS varchar[])
             AND LOWER(title) LIKE LOWER(CONCAT('%', :search,'%'))
-            """;
-
-    String SELECT_POST_COMMENT_COUNT = "(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_count";
-
-    String PAGEABLE_SELECT_POST_WITH_FILTER = SELECT_POST_WITH_FILTER + " ORDER BY id LIMIT :limit OFFSET :offset";
-
-    @Query("SELECT p.*, " + SELECT_POST_COMMENT_COUNT + PAGEABLE_SELECT_POST_WITH_FILTER)
+            ORDER BY id DESC LIMIT :limit OFFSET :offset
+            """)
     List<PostWithCommentsCount> findWithFilters(
             @Param("search") String search,
             @Param("tags") String[] tags,
             @Param("limit") int limit,
             @Param("offset") long offset);
 
-    @Query("SELECT COUNT(*) " + SELECT_POST_WITH_FILTER)
+    @Query("""
+            SELECT COUNT(*)
+            FROM posts p
+            WHERE tags @> CAST(:tags AS varchar[])
+            AND LOWER(title) LIKE LOWER(CONCAT('%', :search,'%'))
+            """)
     long countWithFilters(@Param("search") String search,
                           @Param("tags") String[] tags);
 
@@ -57,7 +59,11 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             """)
     Optional<Long> lockIdForImageUpdate(@Param("postId") Long postId);
 
-    @Query("SELECT p.*, " + SELECT_POST_COMMENT_COUNT + " FROM posts p WHERE p.id = :postId")
+    @Query("""
+            SELECT p.*, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_count
+            FROM posts p
+            WHERE p.id = :postId
+            """)
     Optional<PostWithCommentsCount> findByIdShort(@Param("postId") Long postId);
 
     @Query("""

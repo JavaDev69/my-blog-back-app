@@ -1,6 +1,7 @@
 plugins {
     java
     war
+    id("io.freefair.aspectj.post-compile-weaving") version "9.8.3"
 }
 
 group = "ru.yandex.practicum"
@@ -16,6 +17,7 @@ dependencies {
     annotationProcessor(libs.lombokMapstructBinding)
 
     runtimeOnly(libs.postgresql)
+    compileOnly(libs.lombok)
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.h2database)
@@ -31,9 +33,11 @@ dependencies {
     implementation(libs.jackson.core)
     implementation(libs.jackson.annotations)
     implementation(libs.mapstruct)
-    compileOnly(libs.lombok)
     implementation(libs.hibernate.validator)
     implementation(libs.jakarta.validation.api)
+    implementation(libs.aspectjrt)
+    implementation(libs.aspectjweaver)
+    implementation(libs.logback.classic)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
