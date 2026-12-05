@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 import ru.yandex.practicum.blog.model.Post;
 import ru.yandex.practicum.blog.model.PostWithCommentsCount;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -19,7 +19,7 @@ public final class PostTestDataProvider {
             .title("Первый пост")
             .text("Текст первого поста.")
             .likesCount(5L)
-            .tags(List.of("java", "spring"));
+            .tags(Set.of("java", "spring"));
 
     public static Post createValidPost() {
         return validBuilder.build();

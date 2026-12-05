@@ -1,6 +1,6 @@
 package ru.yandex.practicum.blog.model;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -13,7 +13,7 @@ public record PostWithCommentsCount(
         String text,
         Long likesCount,
         Long commentsCount,
-        List<String> tags
+        Set<String> tags
 ) {
 
 }

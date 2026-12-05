@@ -3,7 +3,7 @@ package ru.yandex.practicum.blog.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -13,6 +13,6 @@ import java.util.List;
 public record PostCreateDto(
         @NotBlank @Size(max = 50) String title,
         @NotBlank String text,
-        List<@Size(min = 1, max = 32) String> tags
+        Set<@Size(min = 1, max = 32) String> tags
 ) {
 }

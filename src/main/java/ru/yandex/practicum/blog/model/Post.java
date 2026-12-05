@@ -8,7 +8,7 @@ import lombok.experimental.FieldNameConstants;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -27,5 +27,5 @@ public class Post {
     private String title;
     private String text;
     private Long likesCount;
-    private List<String> tags;
+    private Set<String> tags;
 }

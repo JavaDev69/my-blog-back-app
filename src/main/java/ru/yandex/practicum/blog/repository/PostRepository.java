@@ -22,7 +22,12 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
     @Query("""
             SELECT p.*, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_count
             FROM posts p
-            WHERE tags @> CAST(:tags AS varchar[])
+            WHERE p.tags IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM UNNEST(CAST(:tags AS VARCHAR ARRAY)) AS requested(tag)
+                WHERE (requested.tag = ANY(p.tags)) IS NOT TRUE
+                )
             AND LOWER(title) LIKE LOWER(CONCAT('%', :search,'%'))
             ORDER BY id DESC LIMIT :limit OFFSET :offset
             """)
@@ -35,7 +40,12 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
     @Query("""
             SELECT COUNT(*)
             FROM posts p
-            WHERE tags @> CAST(:tags AS varchar[])
+            WHERE p.tags IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM UNNEST(CAST(:tags AS VARCHAR ARRAY)) AS requested(tag)
+                WHERE (requested.tag = ANY(p.tags)) IS NOT TRUE
+                )
             AND LOWER(title) LIKE LOWER(CONCAT('%', :search,'%'))
             """)
     long countWithFilters(@Param("search") String search,

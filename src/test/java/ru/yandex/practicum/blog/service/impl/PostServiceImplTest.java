@@ -26,6 +26,7 @@ import ru.yandex.practicum.blog.repository.PostRepository;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -87,7 +88,7 @@ class PostServiceImplTest {
 
     @Test
     void create_success() {
-        List<String> tags = Collections.singletonList("java");
+        Set<String> tags = Collections.singleton("java");
         PostCreateDto request = new PostCreateDto("Title", "Text", tags);
         Post draft = Post.builder().title("Title").text("Text").likesCount(0L).tags(tags).build();
         Post saved = draft.toBuilder().id(1L).build();

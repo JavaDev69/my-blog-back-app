@@ -17,6 +17,7 @@ import ru.yandex.practicum.blog.service.CommentService;
 import ru.yandex.practicum.blog.service.PostService;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -131,7 +132,7 @@ class CommentFacadeImplTest {
     }
 
     private void givenExistingPost() {
-        var post = new PostResponseDto(POST_ID, "Заголовок", "Текст", List.of(), 0L, 1L);
+        var post = new PostResponseDto(POST_ID, "Заголовок", "Текст", Set.of(), 0L, 1L);
         when(postService.findById(POST_ID)).thenReturn(post);
     }
 }

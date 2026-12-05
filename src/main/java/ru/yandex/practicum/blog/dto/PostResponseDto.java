@@ -1,6 +1,6 @@
 package ru.yandex.practicum.blog.dto;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Andrew Vilkov
@@ -11,7 +11,7 @@ public record PostResponseDto(
         Long id,
         String title,
         String text,
-        List<String> tags,
+        Set<String> tags,
         long likesCount,
         long commentsCount
 ) {
