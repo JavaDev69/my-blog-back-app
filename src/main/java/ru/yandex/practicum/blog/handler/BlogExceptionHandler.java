@@ -19,6 +19,7 @@ import ru.yandex.practicum.blog.exception.CommentNotFoundException;
 import ru.yandex.practicum.blog.exception.ForbiddenOperationException;
 import ru.yandex.practicum.blog.exception.PostImageNotFoundException;
 import ru.yandex.practicum.blog.exception.PostNotFoundException;
+import ru.yandex.practicum.blog.exception.PostUpdateException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -48,7 +49,10 @@ public class BlogExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ResponseStatus(BAD_REQUEST)
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler({
+            PostUpdateException.class,
+            IllegalArgumentException.class
+    })
     public ErrorResponse badRequestErrorHandler(HttpServletRequest req, Exception e) {
         return getErrorResponse(BAD_REQUEST, req, e.getLocalizedMessage());
     }

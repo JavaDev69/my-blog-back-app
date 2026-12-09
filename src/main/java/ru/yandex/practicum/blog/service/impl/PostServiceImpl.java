@@ -12,6 +12,7 @@ import ru.yandex.practicum.blog.dto.PostCreateDto;
 import ru.yandex.practicum.blog.dto.PostEditDto;
 import ru.yandex.practicum.blog.dto.PostResponseDto;
 import ru.yandex.practicum.blog.exception.PostNotFoundException;
+import ru.yandex.practicum.blog.exception.PostUpdateException;
 import ru.yandex.practicum.blog.mapper.PostMapper;
 import ru.yandex.practicum.blog.model.Post;
 import ru.yandex.practicum.blog.model.PostWithCommentsCount;
@@ -76,7 +77,13 @@ public class PostServiceImpl implements PostService {
     public PostResponseDto edit(Long id, PostEditDto editDto) {
         Post post = getPostById(id);
         postMapper.partialUpdate(post, editDto);
-        repository.save(post);
+        Integer updatedRow = repository.updatePost(
+                post.getId(), post.getTitle(), post.getText(), post.getTags().toArray(String[]::new));
+
+        if (updatedRow != 1) {
+            throw new PostUpdateException(id);
+        }
+
         PostWithCommentsCount saved = getPostWithCommentsById(id);
         return postMapper.toDto(saved);
     }

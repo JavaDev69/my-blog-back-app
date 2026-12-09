@@ -3,6 +3,7 @@ package ru.yandex.practicum.blog.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -83,4 +84,16 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             RETURNING likes_count
             """)
     Optional<Long> incrementLikes(@Param("postId") Long postId);
+
+    @Modifying
+    @Query("""
+            UPDATE posts
+            SET title = :title, text = :text, tags = :tags
+            WHERE id = :id
+            """)
+    Integer updatePost(
+            @Param("id") Long id,
+            @Param("title") String title,
+            @Param("text") String text,
+            @Param("tags") String[] tags);
 }

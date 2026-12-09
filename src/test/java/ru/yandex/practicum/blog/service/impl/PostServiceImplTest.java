@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -163,14 +164,14 @@ class PostServiceImplTest {
                 postEdited.getTags(), postEdited.getLikesCount(), 3L);
 
         when(postRepository.findById(id)).thenReturn(Optional.of(post));
-        when(postRepository.save(postEdited)).thenReturn(postEdited);
+        when(postRepository.updatePost(eq(id), any(), any(), any())).thenReturn(1);
         when(postRepository.findByIdShort(id)).thenReturn(Optional.of(updated));
 
         PostResponseDto actual = postService.edit(id, request);
 
         assertEquals(expected, actual);
         verify(postRepository, times(1)).findById(id);
-        verify(postRepository, times(1)).save(postEdited);
+        verify(postRepository, times(1)).updatePost(eq(id), any(), any(), any());
         verify(postRepository, times(1)).findByIdShort(id);
     }
 
