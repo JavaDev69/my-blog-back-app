@@ -47,6 +47,7 @@ public interface PostMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "likesCount", constant = "0L")
+    @Mapping(target = "tags", source = "tags", defaultExpression = "java(java.util.Collections.emptySet())")
     Post toEntity(PostCreateDto dto);
 
     @Mapping(target = "hasNext", expression = "java(page.hasNext())")
