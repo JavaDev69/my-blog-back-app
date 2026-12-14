@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: my-blog-back-app
+  config:
+    import:
+      - optional:file:.env
+  sql:
+    init:
+      mode: always
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: ${DB_DRIVER}
+  servlet:
+    multipart:
+      max-request-size: 8MB
+      max-file-size: 2MB

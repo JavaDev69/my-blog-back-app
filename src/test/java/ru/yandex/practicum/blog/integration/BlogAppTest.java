@@ -6,17 +6,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
-import ru.yandex.practicum.blog.WebConfiguration;
-import ru.yandex.practicum.blog.config.AppConfig;
-import ru.yandex.practicum.blog.config.JdbcConfig;
 import ru.yandex.practicum.blog.model.Post;
 import ru.yandex.practicum.blog.repository.PostRepository;
 
@@ -37,13 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 17:29
  * @project my-blog-back-app
  */
-@SpringJUnitConfig(classes = {
-        AppConfig.class,
-        JdbcConfig.class,
-        WebConfiguration.class
-})
+@SpringBootTest
 @WebAppConfiguration
-@TestPropertySource("classpath:application-test.properties")
 @Transactional
 public class BlogAppTest {
     @Autowired
