@@ -1,28 +1,23 @@
 package ru.yandex.practicum.blog.controller;
 
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import ru.yandex.practicum.blog.dto.PagePostDto;
 import ru.yandex.practicum.blog.dto.PostCreateDto;
 import ru.yandex.practicum.blog.dto.PostEditDto;
 import ru.yandex.practicum.blog.dto.PostResponseDto;
 import ru.yandex.practicum.blog.exception.PostNotFoundException;
-import ru.yandex.practicum.blog.handler.BlogExceptionHandler;
 import ru.yandex.practicum.blog.service.PostService;
 
 import java.util.List;
@@ -47,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 20:59
  * @project my-blog-back-app
  */
-@SpringJUnitConfig({PostController.class, ValidationTestConfig.class})
+@WebMvcTest(PostController.class)
 class PostControllerTest {
     private static final PostResponseDto POST =
             new PostResponseDto(1L, "Title", "Text", Set.of("tag1"), 1L, 2L);
@@ -56,23 +51,7 @@ class PostControllerTest {
     private PostService service;
 
     @Autowired
-    private PostController controller;
-
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp(@Autowired LocalValidatorFactoryBean validator) {
-        var resolver = new PageableHandlerMethodArgumentResolver();
-        resolver.setPageParameterName("pageNumber");
-        resolver.setSizeParameterName("pageSize");
-        resolver.setOneIndexedParameters(true);
-        resolver.setFallbackPageable(PageRequest.of(0, 10));
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setValidator(validator)
-                .setCustomArgumentResolvers(resolver)
-                .setControllerAdvice(new BlogExceptionHandler())
-                .build();
-    }
 
     @Test
     void testGetEmptyPage() throws Exception {
