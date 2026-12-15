@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.dto.PostResponseDto;
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
  * @created 05.12.2026 - 19:20
  * @project my-blog-back-app
  */
-@SpringJUnitConfig(CommentFacadeImpl.class)
+@SpringBootTest(classes = CommentFacadeImpl.class)
 class CommentFacadeImplTest {
 
     private static final long POST_ID = 17L;

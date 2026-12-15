@@ -2,8 +2,8 @@ package ru.yandex.practicum.blog.service.impl;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.exception.CommentNotFoundException;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
  * @created 05.12.2026 - 19:40
  * @project my-blog-back-app
  */
-@SpringJUnitConfig({CommentServiceImpl.class, CommentMapperImpl.class})
+@SpringBootTest(classes = {CommentServiceImpl.class, CommentMapperImpl.class})
 class CommentServiceImplTest {
 
     private static final long POST_ID = 17L;
