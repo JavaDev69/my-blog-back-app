@@ -77,11 +77,11 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             """)
     Optional<PostWithCommentsCount> findByIdShort(@Param("postId") Long postId);
 
+    @Modifying
     @Query("""
             UPDATE posts
             SET likes_count = likes_count + 1
             WHERE id = :postId
-            RETURNING likes_count
             """)
     Optional<Long> incrementLikes(@Param("postId") Long postId);
 
@@ -96,4 +96,11 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             @Param("title") String title,
             @Param("text") String text,
             @Param("tags") String[] tags);
+
+    @Query("""
+            SELECT p.likes_count
+            FROM posts p
+            WHERE id = :id
+            """)
+    Long getLikeCountByPostId(@Param("id") Long id);
 }
