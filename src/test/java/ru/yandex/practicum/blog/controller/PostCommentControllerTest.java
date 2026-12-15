@@ -1,22 +1,18 @@
 package ru.yandex.practicum.blog.controller;
 
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.exception.CommentNotFoundException;
-import ru.yandex.practicum.blog.handler.BlogExceptionHandler;
 import ru.yandex.practicum.blog.service.CommentFacade;
 
 import java.util.List;
@@ -38,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 20:47
  * @project my-blog-back-app
  */
-@SpringJUnitConfig({PostCommentController.class, ValidationTestConfig.class})
+@WebMvcTest(PostCommentController.class)
 class PostCommentControllerTest {
     private static final String COMMENTS_PATH = "/api/posts/1/comments";
     private static final String COMMENT_PATH = COMMENTS_PATH + "/2";
@@ -47,15 +43,8 @@ class PostCommentControllerTest {
     @MockitoBean
     private CommentFacade facade;
 
+    @Autowired
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp(@Autowired PostCommentController controller, @Autowired LocalValidatorFactoryBean validator) {
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setValidator(validator)
-                .setControllerAdvice(new BlogExceptionHandler())
-                .build();
-    }
 
     @Test
     void testGetComments_success() throws Exception {
