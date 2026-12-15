@@ -2,17 +2,15 @@ package ru.yandex.practicum.blog.service.impl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import ru.yandex.practicum.blog.dto.PagePostDto;
 import ru.yandex.practicum.blog.dto.PostCreateDto;
 import ru.yandex.practicum.blog.dto.PostEditDto;
@@ -44,8 +42,7 @@ import static ru.yandex.practicum.blog.service.testdata.PostTestDataProvider.cre
  * @created 05.12.2026 - 15:40
  * @project my-blog-back-app
  */
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {PostServiceImpl.class, PostMapperImpl.class})
+@SpringBootTest(classes = {PostServiceImpl.class, PostMapperImpl.class})
 class PostServiceImplTest {
     static final Long POST_ID = 2L;
 
@@ -111,7 +108,8 @@ class PostServiceImplTest {
 
     @Test
     void addLikeToPostById_returnUpdatedLikesCount_success() {
-        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.of(6L));
+        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.of(1L));
+        when(postRepository.getLikeCountByPostId(POST_ID)).thenReturn(6L);
 
         var actual = postService.addLikeToPostById(POST_ID);
 
