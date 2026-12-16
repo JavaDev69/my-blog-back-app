@@ -11,6 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.blog.model.Post;
 import ru.yandex.practicum.blog.model.PostWithCommentsCount;
 
+import java.util.Optional;
+
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,5 +63,22 @@ class PostRepositoryTest {
         assertEquals(0, saved.commentsCount());
         assertEquals(0, saved.likesCount());
         assertTrue(saved.tags().isEmpty());
+    }
+
+    @Test
+    void delete_shouldRemovePostFromDatabase() {
+        postRepository.deleteById(2L);
+
+        Page<PostWithCommentsCount> all =
+                postRepository.findWithFilters("", emptyList(), PageRequest.of(0, 5));
+
+        Optional<PostWithCommentsCount> removed = all.stream()
+                .filter(p -> p.id().equals(2L))
+                .findFirst();
+
+        assertNotNull(removed);
+
+        assertTrue(removed.isEmpty());
+        assertEquals(1, all.getTotalElements());
     }
 }
