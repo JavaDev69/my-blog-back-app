@@ -117,6 +117,8 @@ class CommentServiceImplTest {
 
     @Test
     void deleteComment_deletesByCommentAndPostIds() {
+        when(commentRepository.deleteByIdAndPostId(COMMENT_ID, POST_ID)).thenReturn(1);
+
         commentService.deleteComment(POST_ID, COMMENT_ID);
 
         verify(commentRepository).deleteByIdAndPostId(COMMENT_ID, POST_ID);

@@ -23,8 +23,8 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -87,37 +87,26 @@ class CommentFacadeImplTest {
     }
 
     @Test
-    void deleteComment_checksPostAndCommentBeforeDeleting() {
-        givenExistingPost();
-        when(commentService.findById(POST_ID, COMMENT_ID)).thenReturn(COMMENT);
-
-        commentFacade.deleteComment(POST_ID, COMMENT_ID);
-
-        var order = inOrder(postService, commentService);
-        order.verify(postService).findById(POST_ID);
-        order.verify(commentService).findById(POST_ID, COMMENT_ID);
-        order.verify(commentService).deleteComment(POST_ID, COMMENT_ID);
-    }
-
-    @Test
     void deleteComment_whenCommentMissing_throwsWithoutDeleting() {
         givenExistingPost();
-        when(commentService.findById(POST_ID, COMMENT_ID))
-                .thenThrow(new CommentNotFoundException(POST_ID, COMMENT_ID));
+
+        doThrow(new CommentNotFoundException(POST_ID, COMMENT_ID))
+                .when(commentService)
+                .deleteComment(POST_ID, COMMENT_ID);
 
         assertThrows(CommentNotFoundException.class, () -> commentFacade.deleteComment(POST_ID, COMMENT_ID));
 
-        verify(commentService, never()).deleteComment(POST_ID, COMMENT_ID);
+        verify(commentService, times(1)).deleteComment(POST_ID, COMMENT_ID);
     }
 
     @ParameterizedTest
     @MethodSource("commentOperations")
     void whenPostMissing_throwsBeforeCallingCommentService(Consumer<CommentFacade> operation) {
-        when(postService.findById(POST_ID)).thenThrow(new PostNotFoundException(POST_ID));
+        when(postService.existById(POST_ID)).thenReturn(false);
 
         assertThrows(PostNotFoundException.class, () -> operation.accept(commentFacade));
 
-        verify(postService).findById(POST_ID);
+        verify(postService).existById(POST_ID);
         verifyNoInteractions(commentService);
     }
 
@@ -134,5 +123,6 @@ class CommentFacadeImplTest {
     private void givenExistingPost() {
         var post = new PostResponseDto(POST_ID, "Заголовок", "Текст", Set.of(), 0L, 1L);
         when(postService.findById(POST_ID)).thenReturn(post);
+        when(postService.existById(POST_ID)).thenReturn(true);
     }
 }

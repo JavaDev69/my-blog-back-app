@@ -22,5 +22,7 @@ public interface PostService {
 
     PostResponseDto findById(Long id);
 
+    boolean existById(Long id);
+
     PostResponseDto edit(Long id, PostEditDto editDto);
 }

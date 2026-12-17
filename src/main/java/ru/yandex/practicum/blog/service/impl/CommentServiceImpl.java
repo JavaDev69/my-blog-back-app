@@ -51,7 +51,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public CommentDto editComment(Long postId, Long commentId, CommentDto editDto) {
         Comment comment = getCommentThrowNotFoundException(postId, commentId);
-        mapper.partialUpdate(comment, editDto);
+        comment.setText(editDto.text());
         Comment saved = commentRepository.save(comment);
 
         return mapper.toDto(saved);
@@ -60,7 +60,11 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     @Override
     public void deleteComment(Long postId, Long commentId) {
-        commentRepository.deleteByIdAndPostId(commentId, postId);
+        int updatedRow = commentRepository.deleteByIdAndPostId(commentId, postId);
+
+        if (updatedRow == 0) {
+            throw new CommentNotFoundException(postId, commentId);
+        }
     }
 
     private Comment getCommentThrowNotFoundException(Long postId, Long commentId) {

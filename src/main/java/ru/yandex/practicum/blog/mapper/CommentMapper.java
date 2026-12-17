@@ -1,11 +1,9 @@
 package ru.yandex.practicum.blog.mapper;
 
-import org.mapstruct.BeanMapping;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
-import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValueMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
@@ -32,6 +30,4 @@ public interface CommentMapper {
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_NULL)
     List<CommentDto> toDto(List<Comment> allByPostId);
 
-    @BeanMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_NULL)
-    void partialUpdate(@MappingTarget Comment comment, CommentDto editDto);
 }

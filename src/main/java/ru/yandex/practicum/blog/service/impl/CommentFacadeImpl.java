@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
-import ru.yandex.practicum.blog.dto.PostResponseDto;
+import ru.yandex.practicum.blog.exception.PostNotFoundException;
 import ru.yandex.practicum.blog.service.CommentFacade;
 import ru.yandex.practicum.blog.service.CommentService;
 import ru.yandex.practicum.blog.service.PostService;
@@ -24,32 +24,40 @@ public class CommentFacadeImpl implements CommentFacade {
 
     @Override
     public List<CommentDto> findAllByPostId(Long postId) {
-        PostResponseDto post = postService.findById(postId);
-        return commentService.findAllByPostId(post.id());
+        checkExistPostById(postId);
+        return commentService.findAllByPostId(postId);
     }
 
     @Override
     public CommentDto findById(Long postId, Long commentId) {
-        PostResponseDto post = postService.findById(postId);
-        return commentService.findById(post.id(), commentId);
+        checkExistPostById(postId);
+        return commentService.findById(postId, commentId);
     }
 
     @Override
     public CommentDto addComment(Long postId, CommentCreateDto createDto) {
-        PostResponseDto post = postService.findById(postId);
-        return commentService.addComment(post.id(), createDto);
+        checkExistPostById(postId);
+        return commentService.addComment(postId, createDto);
     }
 
     @Override
     public CommentDto editComment(Long postId, Long commentId, CommentDto editDto) {
-        PostResponseDto post = postService.findById(postId);
-        return commentService.editComment(post.id(), commentId, editDto);
+        checkExistPostById(postId);
+        return commentService.editComment(postId, commentId, editDto);
     }
 
     @Override
     public void deleteComment(Long postId, Long commentId) {
-        PostResponseDto post = postService.findById(postId);
-        CommentDto comment = commentService.findById(post.id(), commentId);
-        commentService.deleteComment(post.id(), comment.id());
+        checkExistPostById(postId);
+        commentService.deleteComment(postId, commentId);
+    }
+
+    private void checkExistPostById(Long postId) {
+        boolean exist = postService.existById(postId);
+
+        if (!exist) {
+            throw new PostNotFoundException(postId);
+        }
+
     }
 }
