@@ -75,7 +75,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             FROM posts p
             WHERE p.id = :postId
             """)
-    Optional<PostWithCommentsCount> findByIdShort(@Param("postId") Long postId);
+    Optional<PostWithCommentsCount> findByIdWithCommentsCount(@Param("postId") Long postId);
 
     @Modifying
     @Query("""

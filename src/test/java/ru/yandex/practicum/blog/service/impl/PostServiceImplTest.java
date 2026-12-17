@@ -133,7 +133,7 @@ class PostServiceImplTest {
                 post.id(), post.title(), post.text(), post.tags(),
                 post.likesCount(), post.commentsCount());
 
-        when(postRepository.findByIdShort(post.id())).thenReturn(Optional.of(post));
+        when(postRepository.findByIdWithCommentsCount(post.id())).thenReturn(Optional.of(post));
 
         PostResponseDto actual = postService.findById(post.id());
 
@@ -142,7 +142,7 @@ class PostServiceImplTest {
 
     @Test
     void findById_whenPostMissing_throw() {
-        when(postRepository.findByIdShort(POST_ID)).thenReturn(Optional.empty());
+        when(postRepository.findByIdWithCommentsCount(POST_ID)).thenReturn(Optional.empty());
 
         PostNotFoundException exception = assertThrows(PostNotFoundException.class,
                 () -> postService.findById(POST_ID));
@@ -163,14 +163,14 @@ class PostServiceImplTest {
 
         when(postRepository.findById(id)).thenReturn(Optional.of(post));
         when(postRepository.updatePost(eq(id), any(), any(), any())).thenReturn(1);
-        when(postRepository.findByIdShort(id)).thenReturn(Optional.of(updated));
+        when(postRepository.findByIdWithCommentsCount(id)).thenReturn(Optional.of(updated));
 
         PostResponseDto actual = postService.edit(id, request);
 
         assertEquals(expected, actual);
         verify(postRepository, times(1)).findById(id);
         verify(postRepository, times(1)).updatePost(eq(id), any(), any(), any());
-        verify(postRepository, times(1)).findByIdShort(id);
+        verify(postRepository, times(1)).findByIdWithCommentsCount(id);
     }
 
     @Test

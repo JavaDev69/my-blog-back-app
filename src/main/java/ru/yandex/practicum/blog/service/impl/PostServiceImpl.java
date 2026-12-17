@@ -77,7 +77,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public PostResponseDto findById(Long id) {
-        PostWithCommentsCount post = getPostWithCommentsById(id);
+        PostWithCommentsCount post = getPostWithCommentsCountById(id);
 
         return postMapper.toDto(post);
     }
@@ -94,7 +94,7 @@ public class PostServiceImpl implements PostService {
             throw new PostUpdateException(id);
         }
 
-        PostWithCommentsCount saved = getPostWithCommentsById(id);
+        PostWithCommentsCount saved = getPostWithCommentsCountById(id);
         return postMapper.toDto(saved);
     }
 
@@ -103,8 +103,8 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 
-    private PostWithCommentsCount getPostWithCommentsById(Long id) {
-        return repository.findByIdShort(id)
+    private PostWithCommentsCount getPostWithCommentsCountById(Long id) {
+        return repository.findByIdWithCommentsCount(id)
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 
