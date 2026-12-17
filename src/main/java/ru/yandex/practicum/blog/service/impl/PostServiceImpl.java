@@ -35,11 +35,6 @@ public class PostServiceImpl implements PostService {
     private final PostRepository repository;
 
     @Override
-    public boolean existById(Long id) {
-        return repository.existsById(id);
-    }
-
-    @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PagePostDto findAll(String search, Pageable pageable) {
         PostSearchAttribute searchAttr = parseSearch(search);

@@ -10,6 +10,7 @@ import ru.yandex.practicum.blog.exception.CommentNotFoundException;
 import ru.yandex.practicum.blog.mapper.CommentMapperImpl;
 import ru.yandex.practicum.blog.model.Comment;
 import ru.yandex.practicum.blog.repository.CommentRepository;
+import ru.yandex.practicum.blog.repository.PostRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,10 +39,15 @@ class CommentServiceImplTest {
     @MockitoBean
     private CommentRepository commentRepository;
 
+    @MockitoBean
+    private PostRepository postRepository;
+
     @Test
     void findAllByPostId_mapsCommentsInRepositoryOrder() {
         var first = comment(COMMENT_ID, "Первый");
         var second = comment(21L, "Второй");
+
+        when(postRepository.existsById(any())).thenReturn(true);
         when(commentRepository.findAllByPostId(POST_ID)).thenReturn(List.of(first, second));
 
         var actual = commentService.findAllByPostId(POST_ID);
@@ -53,6 +59,7 @@ class CommentServiceImplTest {
 
     @Test
     void findAllByPostId_whenPostHasNoComments_returnsEmptyList() {
+        when(postRepository.existsById(any())).thenReturn(true);
         when(commentRepository.findAllByPostId(POST_ID)).thenReturn(List.of());
 
         assertEquals(List.of(), commentService.findAllByPostId(POST_ID));
@@ -60,6 +67,7 @@ class CommentServiceImplTest {
 
     @Test
     void findById_returnsCommentForPost() {
+        when(postRepository.existsById(any())).thenReturn(true);
         when(commentRepository.findByIdAndPostId(COMMENT_ID, POST_ID))
                 .thenReturn(Optional.of(comment(COMMENT_ID, "Комментарий")));
 
@@ -70,6 +78,7 @@ class CommentServiceImplTest {
 
     @Test
     void findById_whenCommentMissing_throws() {
+        when(postRepository.existsById(any())).thenReturn(true);
         when(commentRepository.findByIdAndPostId(COMMENT_ID, POST_ID)).thenReturn(Optional.empty());
 
         var exception = assertThrows(CommentNotFoundException.class, () -> commentService.findById(POST_ID, COMMENT_ID));
@@ -80,6 +89,7 @@ class CommentServiceImplTest {
 
     @Test
     void addComment_savesDraftAndReturnsGeneratedId() {
+        when(postRepository.existsById(any())).thenReturn(true);
         var request = new CommentCreateDto("Новый комментарий", POST_ID);
         var draft = comment(null, request.text());
         var saved = comment(COMMENT_ID, request.text());
@@ -93,6 +103,7 @@ class CommentServiceImplTest {
 
     @Test
     void editComment_updatesStoredText() {
+        when(postRepository.existsById(any())).thenReturn(true);
         var stored = comment(COMMENT_ID, "Старый текст");
         var request = new CommentDto(COMMENT_ID, "Новый текст", POST_ID);
         var updated = comment(COMMENT_ID, request.text());
@@ -107,6 +118,7 @@ class CommentServiceImplTest {
 
     @Test
     void editComment_whenCommentMissing_throwsWithoutSaving() {
+        when(postRepository.existsById(any())).thenReturn(true);
         var request = new CommentDto(COMMENT_ID, "Новый текст", POST_ID);
         when(commentRepository.findByIdAndPostId(COMMENT_ID, POST_ID)).thenReturn(Optional.empty());
 
@@ -117,6 +129,7 @@ class CommentServiceImplTest {
 
     @Test
     void deleteComment_deletesByCommentAndPostIds() {
+        when(postRepository.existsById(any())).thenReturn(true);
         when(commentRepository.deleteByIdAndPostId(COMMENT_ID, POST_ID)).thenReturn(1);
 
         commentService.deleteComment(POST_ID, COMMENT_ID);

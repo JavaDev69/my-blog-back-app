@@ -6,9 +6,11 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.exception.CommentNotFoundException;
+import ru.yandex.practicum.blog.exception.PostNotFoundException;
 import ru.yandex.practicum.blog.mapper.CommentMapper;
 import ru.yandex.practicum.blog.model.Comment;
 import ru.yandex.practicum.blog.repository.CommentRepository;
+import ru.yandex.practicum.blog.repository.PostRepository;
 import ru.yandex.practicum.blog.service.CommentService;
 
 import java.util.List;
@@ -24,9 +26,12 @@ import java.util.List;
 public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final CommentMapper mapper;
+    private final PostRepository postRepository;
+
 
     @Override
     public List<CommentDto> findAllByPostId(Long postId) {
+        checkExistPostById(postId);
         List<Comment> allByPostId = commentRepository.findAllByPostId(postId);
 
         return mapper.toDto(allByPostId);
@@ -34,6 +39,7 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public CommentDto findById(Long postId, Long commentId) {
+        checkExistPostById(postId);
         Comment comment = getCommentThrowNotFoundException(postId, commentId);
 
         return mapper.toDto(comment);
@@ -42,6 +48,7 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     @Override
     public CommentDto addComment(Long postId, CommentCreateDto createDto) {
+        checkExistPostById(postId);
         Comment entity = mapper.toEntity(createDto);
         Comment saved = commentRepository.save(entity);
         return mapper.toDto(saved);
@@ -50,6 +57,7 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     @Override
     public CommentDto editComment(Long postId, Long commentId, CommentDto editDto) {
+        checkExistPostById(postId);
         Comment comment = getCommentThrowNotFoundException(postId, commentId);
         comment.setText(editDto.text());
         Comment saved = commentRepository.save(comment);
@@ -60,6 +68,7 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     @Override
     public void deleteComment(Long postId, Long commentId) {
+        checkExistPostById(postId);
         int updatedRow = commentRepository.deleteByIdAndPostId(commentId, postId);
 
         if (updatedRow == 0) {
@@ -70,6 +79,15 @@ public class CommentServiceImpl implements CommentService {
     private Comment getCommentThrowNotFoundException(Long postId, Long commentId) {
         return commentRepository.findByIdAndPostId(commentId, postId)
                 .orElseThrow(() -> new CommentNotFoundException(postId, commentId));
+
+    }
+
+    private void checkExistPostById(Long postId) {
+        boolean exist = postRepository.existsById(postId);
+
+        if (!exist) {
+            throw new PostNotFoundException(postId);
+        }
 
     }
 }
