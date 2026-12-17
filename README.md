@@ -12,7 +12,7 @@ REST API блога позволяет создавать и редактиро�
   В [Docker Compose](docker-compose.yaml) используется PostgreSQL 19.0.
 - **Jakarta Validation и Hibernate Validator** проверяют входные данные. **MapStruct 1.6.3** преобразует модели в DTO,
   **Lombok** генерирует конструкторы и методы доступа.
-- **AspectJ** обеспечивает логирование вызовов методов; weaving выполняется при сборке Maven.
+- **LogBook** обеспечивает логирование HTTP-запросов и ответов,.
 - **Spring Boot Actuator** предоставляет средства мониторинга приложения.
 - **Maven Wrapper** собирает исполняемый JAR. Отдельная установка Maven и Apache Tomcat не требуется.
 - **JUnit 5, Mockito и Spring Boot Test / MockMvc** используются для тестов. Тестовая база — **H2** в режиме
@@ -29,17 +29,7 @@ REST API блога позволяет создавать и редактиро�
    docker compose up -d --wait blog-db
    ```
 
-2. Задайте параметры подключения в текущем терминале. Значения должны соответствовать настройкам сервиса
-   `blog-db` в `docker-compose.yaml`:
-
-   ```sh
-   export DB_URL=jdbc:postgresql://localhost:5432/blog_db
-   export DB_USER=dbuser
-   export DB_DRIVER=org.postgresql.Driver
-   export DB_PASSWORD="$(docker compose exec -T blog-db printenv POSTGRES_PASSWORD)"
-   ```
-
-3. Запустите приложение через Maven Wrapper:
+2. Запустите приложение через Maven Wrapper:
 
    ```sh
    ./mvnw spring-boot:run
@@ -48,7 +38,7 @@ REST API блога позволяет создавать и редактиро�
    В проект подключена интеграция Spring Boot с Docker Compose. Для явного управления контейнером используются
    команды `docker compose` выше.
 
-4. В другом терминале запросите список постов. Для новой базы в JSON-ответе будет пустой массив `posts`:
+3. В другом терминале запросите список постов. Для новой базы в JSON-ответе будет пустой массив `posts`:
 
    ```sh
    curl -fsS 'http://localhost:8080/api/posts'
@@ -58,14 +48,13 @@ REST API блога позволяет создавать и редактиро�
 
 Настройки приложения находятся в [application.yml](src/main/resources/application.yml).
 
-| Переменная | Назначение |
-| --- | --- |
-| `DB_URL` | JDBC URL базы данных |
-| `DB_USER` | Пользователь базы данных |
-| `DB_PASSWORD` | Пароль базы данных |
-| `DB_DRIVER` | JDBC-драйвер, для PostgreSQL — `org.postgresql.Driver` |
+| Переменная    | Назначение                                             |
+|---------------|--------------------------------------------------------|
+| `DB_URL`      | JDBC URL базы данных                                   |
+| `DB_USER`     | Пользователь базы данных                               |
+| `DB_PASSWORD` | Пароль базы данных                                     |
+| `DB_DRIVER`   | JDBC-драйвер, для PostgreSQL — `org.postgresql.Driver` |
 
-Приложение также настроено на необязательный импорт файла `.env` из рабочего каталога.
 Максимальный размер загружаемого файла — **2 MB**, всего multipart-запроса — **8 MB**.
 
 ## Сборка и тесты
@@ -82,12 +71,13 @@ REST API блога позволяет создавать и редактиро�
 Полная проверка и сборка исполняемого JAR:
 
 ```sh
-./mvnw -Dspring.docker.compose.enabled=false clean verify
+./mvnw clean verify
 ```
 
 Запуск собранного приложения с параметрами подключения из раздела выше и работающей PostgreSQL:
 
 ```sh
+docker compose up -d --wait
 java -jar target/blog-0.0.1-SNAPSHOT.jar
 ```
 

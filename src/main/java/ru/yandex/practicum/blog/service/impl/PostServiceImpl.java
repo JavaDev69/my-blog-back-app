@@ -42,7 +42,7 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PagePostDto findAll(String search, Pageable pageable) {
-        PostSearchAttribute searchAttr = getSearchAttr(search);
+        PostSearchAttribute searchAttr = parseSearch(search);
         Page<PostWithCommentsCount> postPage =
                 repository.findWithFilters(searchAttr.text, searchAttr.tags, pageable);
 
@@ -108,7 +108,7 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 
-    private PostSearchAttribute getSearchAttr(String search) {
+    private PostSearchAttribute parseSearch(String search) {
         String[] split = search.split("\\s+");
         List<String> searchText = new ArrayList<>();
         List<String> searchTag = new ArrayList<>();
