@@ -61,8 +61,11 @@ public class PostServiceImpl implements PostService {
     @Transactional
     @Override
     public Long addLikeToPostById(Long id) {
-        repository.incrementLikes(id)
-                .orElseThrow(() -> new PostNotFoundException(id));
+        Integer updatedRow = repository.incrementLikes(id);
+
+        if (updatedRow != 1) {
+            throw new PostNotFoundException(id);
+        }
 
         return repository.getLikeCountByPostId(id);
     }

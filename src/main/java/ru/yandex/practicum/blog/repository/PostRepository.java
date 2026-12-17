@@ -83,7 +83,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             SET likes_count = likes_count + 1
             WHERE id = :postId
             """)
-    Optional<Long> incrementLikes(@Param("postId") Long postId);
+    Integer incrementLikes(@Param("postId") Long postId);
 
     @Modifying
     @Query("""

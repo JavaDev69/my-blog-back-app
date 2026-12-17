@@ -108,7 +108,7 @@ class PostServiceImplTest {
 
     @Test
     void addLikeToPostById_returnUpdatedLikesCount_success() {
-        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.of(1L));
+        when(postRepository.incrementLikes(POST_ID)).thenReturn(1);
         when(postRepository.getLikeCountByPostId(POST_ID)).thenReturn(6L);
 
         var actual = postService.addLikeToPostById(POST_ID);
@@ -118,7 +118,7 @@ class PostServiceImplTest {
 
     @Test
     void addLikeToPostById_whenPostNotExist_throw() {
-        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.empty());
+        when(postRepository.incrementLikes(POST_ID)).thenReturn(0);
 
         PostNotFoundException exception = assertThrows(PostNotFoundException.class,
                 () -> postService.addLikeToPostById(POST_ID));
