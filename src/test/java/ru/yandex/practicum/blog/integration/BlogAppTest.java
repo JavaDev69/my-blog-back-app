@@ -1,22 +1,15 @@
 package ru.yandex.practicum.blog.integration;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
-import ru.yandex.practicum.blog.WebConfiguration;
-import ru.yandex.practicum.blog.config.AppConfig;
-import ru.yandex.practicum.blog.config.JdbcConfig;
 import ru.yandex.practicum.blog.model.Post;
 import ru.yandex.practicum.blog.repository.PostRepository;
 
@@ -37,24 +30,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 17:29
  * @project my-blog-back-app
  */
-@SpringJUnitConfig(classes = {
-        AppConfig.class,
-        JdbcConfig.class,
-        WebConfiguration.class
-})
-@WebAppConfiguration
-@TestPropertySource("classpath:application-test.properties")
+@SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 public class BlogAppTest {
     @Autowired
     private PostRepository posts;
 
+    @Autowired
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp(@Autowired WebApplicationContext context) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-    }
 
     @Test
     void createsReadsAndDeletesPost() throws Exception {
@@ -72,11 +56,15 @@ public class BlogAppTest {
         assertEquals("Post body", saved.getText());
         assertEquals(Set.of("java", "mvc"), saved.getTags());
 
+        mockMvc.perform(post("/api/posts/{id}/likes", id))
+                .andExpect(status().isCreated())
+                .andExpect(content().string("1"));
+
         mockMvc.perform(get("/api/posts/{id}", id))
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.id").value(id),
-                        jsonPath("$.likesCount").value(0),
+                        jsonPath("$.likesCount").value(1),
                         jsonPath("$.commentsCount").value(0)
                 );
 

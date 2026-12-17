@@ -1,6 +1,7 @@
 # Gradle and Java build output
 .gradle/
 build/
+target/
 *.class
 
 # IntelliJ IDEA, VS Code and Eclipse

@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: my-blog-back-app
+  sql:
+    init:
+      mode: always
+  datasource:
+    url: jdbc:postgresql://localhost:5432/blog_db
+    username: dbuser
+    password: dbpass
+    driver-class-name: org.postgresql.Driver
+  servlet:
+    multipart:
+      max-request-size: 8MB
+      max-file-size: 2MB
+
+logging:
+  level:
+    org.zalando.logbook.Logbook: TRACE

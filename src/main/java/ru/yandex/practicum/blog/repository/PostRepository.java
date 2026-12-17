@@ -66,7 +66,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             SELECT id
             FROM posts
             WHERE id = :postId
-            FOR NO KEY UPDATE
+            FOR UPDATE
             """)
     Optional<Long> lockIdForImageUpdate(@Param("postId") Long postId);
 
@@ -75,15 +75,15 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             FROM posts p
             WHERE p.id = :postId
             """)
-    Optional<PostWithCommentsCount> findByIdShort(@Param("postId") Long postId);
+    Optional<PostWithCommentsCount> findByIdWithCommentsCount(@Param("postId") Long postId);
 
+    @Modifying
     @Query("""
             UPDATE posts
             SET likes_count = likes_count + 1
             WHERE id = :postId
-            RETURNING likes_count
             """)
-    Optional<Long> incrementLikes(@Param("postId") Long postId);
+    Integer incrementLikes(@Param("postId") Long postId);
 
     @Modifying
     @Query("""
@@ -96,4 +96,11 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             @Param("title") String title,
             @Param("text") String text,
             @Param("tags") String[] tags);
+
+    @Query("""
+            SELECT p.likes_count
+            FROM posts p
+            WHERE id = :id
+            """)
+    Long getLikeCountByPostId(@Param("id") Long id);
 }

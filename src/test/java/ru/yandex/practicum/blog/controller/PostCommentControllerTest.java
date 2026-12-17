@@ -1,23 +1,20 @@
 package ru.yandex.practicum.blog.controller;
 
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.exception.CommentNotFoundException;
-import ru.yandex.practicum.blog.handler.BlogExceptionHandler;
-import ru.yandex.practicum.blog.service.CommentFacade;
+import ru.yandex.practicum.blog.repository.PostRepository;
+import ru.yandex.practicum.blog.service.CommentService;
 
 import java.util.List;
 
@@ -38,28 +35,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 20:47
  * @project my-blog-back-app
  */
-@SpringJUnitConfig({PostCommentController.class, ValidationTestConfig.class})
+@WebMvcTest(PostCommentController.class)
 class PostCommentControllerTest {
     private static final String COMMENTS_PATH = "/api/posts/1/comments";
     private static final String COMMENT_PATH = COMMENTS_PATH + "/2";
     private static final CommentDto COMMENT = new CommentDto(2L, "Comment", 1L);
 
     @MockitoBean
-    private CommentFacade facade;
+    private CommentService service;
+    @MockitoBean
+    private PostRepository postRepository;
 
+    @Autowired
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp(@Autowired PostCommentController controller, @Autowired LocalValidatorFactoryBean validator) {
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setValidator(validator)
-                .setControllerAdvice(new BlogExceptionHandler())
-                .build();
-    }
 
     @Test
     void testGetComments_success() throws Exception {
-        when(facade.findAllByPostId(1L)).thenReturn(List.of(COMMENT));
+        when(service.findAllByPostId(1L)).thenReturn(List.of(COMMENT));
 
         mockMvc.perform(get(COMMENTS_PATH))
                 .andExpectAll(
@@ -71,7 +63,7 @@ class PostCommentControllerTest {
 
     @Test
     void testGetCommentById_success() throws Exception {
-        when(facade.findById(1L, 2L)).thenReturn(COMMENT);
+        when(service.findById(1L, 2L)).thenReturn(COMMENT);
 
         mockMvc.perform(get(COMMENT_PATH))
                 .andExpectAll(
@@ -84,7 +76,7 @@ class PostCommentControllerTest {
 
     @Test
     void testGetMissingComment_failed() throws Exception {
-        when(facade.findById(1L, 2L)).thenThrow(new CommentNotFoundException(1L, 2L));
+        when(service.findById(1L, 2L)).thenThrow(new CommentNotFoundException(1L, 2L));
 
         mockMvc.perform(get(COMMENT_PATH))
                 .andExpectAll(status().isNotFound(), jsonPath("$.errorCode").value("NOT_FOUND"));
@@ -92,7 +84,7 @@ class PostCommentControllerTest {
 
     @Test
     void testAddCommentToPost_success() throws Exception {
-        when(facade.addComment(1L, new CommentCreateDto("Comment", 1L))).thenReturn(COMMENT);
+        when(service.addComment(1L, new CommentCreateDto("Comment", 1L))).thenReturn(COMMENT);
 
         mockMvc.perform(post(COMMENTS_PATH)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -104,7 +96,7 @@ class PostCommentControllerTest {
 
     @Test
     void testEditComment_success() throws Exception {
-        when(facade.editComment(1L, 2L, COMMENT)).thenReturn(COMMENT);
+        when(service.editComment(1L, 2L, COMMENT)).thenReturn(COMMENT);
 
         mockMvc.perform(put(COMMENT_PATH)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -126,7 +118,7 @@ class PostCommentControllerTest {
                         .content(body))
                 .andExpectAll(status().isForbidden(), jsonPath("$.errorCode").value("FORBIDDEN"));
 
-        verifyNoInteractions(facade);
+        verifyNoInteractions(service);
     }
 
     @ParameterizedTest
@@ -140,7 +132,7 @@ class PostCommentControllerTest {
                         .content(body))
                 .andExpectAll(status().isBadRequest(), jsonPath("$.message", Matchers.containsString("text")));
 
-        verifyNoInteractions(facade);
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -148,6 +140,6 @@ class PostCommentControllerTest {
         mockMvc.perform(delete(COMMENT_PATH))
                 .andExpectAll(status().isNoContent(), content().string(""));
 
-        verify(facade).deleteComment(1L, 2L);
+        verify(service).deleteComment(1L, 2L);
     }
 }

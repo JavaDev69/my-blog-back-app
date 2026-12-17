@@ -21,6 +21,6 @@ public interface PostService {
     Long addLikeToPostById(Long id);
 
     PostResponseDto findById(Long id);
-
+    
     PostResponseDto edit(Long id, PostEditDto editDto);
 }

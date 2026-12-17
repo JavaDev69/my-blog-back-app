@@ -17,5 +17,5 @@ public interface CommentRepository extends ListCrudRepository<Comment, Long>, Li
 
     Optional<Comment> findByIdAndPostId(Long id, Long postId);
 
-    void deleteByIdAndPostId(Long id, Long postId);
+    int deleteByIdAndPostId(Long id, Long postId);
 }

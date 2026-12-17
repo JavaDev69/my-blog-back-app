@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.yandex.practicum.blog.dto.CommentCreateDto;
 import ru.yandex.practicum.blog.dto.CommentDto;
 import ru.yandex.practicum.blog.exception.ForbiddenOperationException;
-import ru.yandex.practicum.blog.service.CommentFacade;
+import ru.yandex.practicum.blog.service.CommentService;
 
 import java.util.List;
 import java.util.Objects;
@@ -30,17 +30,17 @@ import java.util.function.LongSupplier;
 @RequestMapping("/api/posts/{postId}/comments")
 @RestController
 public class PostCommentController {
-    private final CommentFacade commentFacade;
+    private final CommentService commentService;
 
     @GetMapping
     public List<CommentDto> getComments(@PathVariable("postId") Long postId) {
-        return commentFacade.findAllByPostId(postId);
+        return commentService.findAllByPostId(postId);
     }
 
     @GetMapping(value = "/{commentId}")
     public CommentDto getCommentById(@PathVariable("postId") Long postId,
                                      @PathVariable("commentId") Long commentId) {
-        return commentFacade.findById(postId, commentId);
+        return commentService.findById(postId, commentId);
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -48,7 +48,7 @@ public class PostCommentController {
     public CommentDto addCommentToPost(@PathVariable("postId") Long postId,
                                        @Valid @RequestBody CommentCreateDto createDto) {
         checkId(postId, createDto::postId);
-        return commentFacade.addComment(postId, createDto);
+        return commentService.addComment(postId, createDto);
     }
 
     @PutMapping(value = "/{commentId}")
@@ -57,14 +57,14 @@ public class PostCommentController {
                                   @Valid @RequestBody CommentDto editDto) {
         checkId(postId, editDto::postId);
         checkId(commentId, editDto::id);
-        return commentFacade.editComment(postId, commentId, editDto);
+        return commentService.editComment(postId, commentId, editDto);
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "/{commentId}")
     public void deleteComment(@PathVariable("postId") Long postId,
                               @PathVariable("commentId") Long commentId) {
-        commentFacade.deleteComment(postId, commentId);
+        commentService.deleteComment(postId, commentId);
     }
 
     private void checkId(Long postId, LongSupplier idFunc) {

@@ -1,18 +1,15 @@
 package ru.yandex.practicum.blog.controller;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ru.yandex.practicum.blog.exception.PostImageNotFoundException;
-import ru.yandex.practicum.blog.handler.BlogExceptionHandler;
 import ru.yandex.practicum.blog.service.ImageService;
 
 import static org.mockito.Mockito.verify;
@@ -29,21 +26,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @created 05.12.2026 - 21:05
  * @project my-blog-back-app
  */
-@SpringJUnitConfig(PostImageController.class)
+@WebMvcTest(PostImageController.class)
 class PostImageControllerTest {
     private static final String IMAGE_PATH = "/api/posts/1/image";
 
     @MockitoBean
     private ImageService service;
 
+    @Autowired
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp(@Autowired PostImageController controller) {
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new BlogExceptionHandler())
-                .build();
-    }
 
     @Test
     void testGetImageByPostId_success() throws Exception {

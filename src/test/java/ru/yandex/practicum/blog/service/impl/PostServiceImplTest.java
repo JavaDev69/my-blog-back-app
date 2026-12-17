@@ -2,17 +2,15 @@ package ru.yandex.practicum.blog.service.impl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import ru.yandex.practicum.blog.dto.PagePostDto;
 import ru.yandex.practicum.blog.dto.PostCreateDto;
 import ru.yandex.practicum.blog.dto.PostEditDto;
@@ -44,8 +42,7 @@ import static ru.yandex.practicum.blog.service.testdata.PostTestDataProvider.cre
  * @created 05.12.2026 - 15:40
  * @project my-blog-back-app
  */
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {PostServiceImpl.class, PostMapperImpl.class})
+@SpringBootTest(classes = {PostServiceImpl.class, PostMapperImpl.class})
 class PostServiceImplTest {
     static final Long POST_ID = 2L;
 
@@ -111,7 +108,8 @@ class PostServiceImplTest {
 
     @Test
     void addLikeToPostById_returnUpdatedLikesCount_success() {
-        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.of(6L));
+        when(postRepository.incrementLikes(POST_ID)).thenReturn(1);
+        when(postRepository.getLikeCountByPostId(POST_ID)).thenReturn(6L);
 
         var actual = postService.addLikeToPostById(POST_ID);
 
@@ -120,7 +118,7 @@ class PostServiceImplTest {
 
     @Test
     void addLikeToPostById_whenPostNotExist_throw() {
-        when(postRepository.incrementLikes(POST_ID)).thenReturn(Optional.empty());
+        when(postRepository.incrementLikes(POST_ID)).thenReturn(0);
 
         PostNotFoundException exception = assertThrows(PostNotFoundException.class,
                 () -> postService.addLikeToPostById(POST_ID));
@@ -135,7 +133,7 @@ class PostServiceImplTest {
                 post.id(), post.title(), post.text(), post.tags(),
                 post.likesCount(), post.commentsCount());
 
-        when(postRepository.findByIdShort(post.id())).thenReturn(Optional.of(post));
+        when(postRepository.findByIdWithCommentsCount(post.id())).thenReturn(Optional.of(post));
 
         PostResponseDto actual = postService.findById(post.id());
 
@@ -144,7 +142,7 @@ class PostServiceImplTest {
 
     @Test
     void findById_whenPostMissing_throw() {
-        when(postRepository.findByIdShort(POST_ID)).thenReturn(Optional.empty());
+        when(postRepository.findByIdWithCommentsCount(POST_ID)).thenReturn(Optional.empty());
 
         PostNotFoundException exception = assertThrows(PostNotFoundException.class,
                 () -> postService.findById(POST_ID));
@@ -165,14 +163,14 @@ class PostServiceImplTest {
 
         when(postRepository.findById(id)).thenReturn(Optional.of(post));
         when(postRepository.updatePost(eq(id), any(), any(), any())).thenReturn(1);
-        when(postRepository.findByIdShort(id)).thenReturn(Optional.of(updated));
+        when(postRepository.findByIdWithCommentsCount(id)).thenReturn(Optional.of(updated));
 
         PostResponseDto actual = postService.edit(id, request);
 
         assertEquals(expected, actual);
         verify(postRepository, times(1)).findById(id);
         verify(postRepository, times(1)).updatePost(eq(id), any(), any(), any());
-        verify(postRepository, times(1)).findByIdShort(id);
+        verify(postRepository, times(1)).findByIdWithCommentsCount(id);
     }
 
     @Test

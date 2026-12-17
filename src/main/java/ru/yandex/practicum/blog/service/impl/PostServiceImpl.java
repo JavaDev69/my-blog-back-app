@@ -37,7 +37,7 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PagePostDto findAll(String search, Pageable pageable) {
-        PostSearchAttribute searchAttr = getSearchAttr(search);
+        PostSearchAttribute searchAttr = parseSearch(search);
         Page<PostWithCommentsCount> postPage =
                 repository.findWithFilters(searchAttr.text, searchAttr.tags, pageable);
 
@@ -61,13 +61,18 @@ public class PostServiceImpl implements PostService {
     @Transactional
     @Override
     public Long addLikeToPostById(Long id) {
-        return repository.incrementLikes(id)
-                .orElseThrow(() -> new PostNotFoundException(id));
+        Integer updatedRow = repository.incrementLikes(id);
+
+        if (updatedRow != 1) {
+            throw new PostNotFoundException(id);
+        }
+
+        return repository.getLikeCountByPostId(id);
     }
 
     @Override
     public PostResponseDto findById(Long id) {
-        PostWithCommentsCount post = getPostWithCommentsById(id);
+        PostWithCommentsCount post = getPostWithCommentsCountById(id);
 
         return postMapper.toDto(post);
     }
@@ -84,7 +89,7 @@ public class PostServiceImpl implements PostService {
             throw new PostUpdateException(id);
         }
 
-        PostWithCommentsCount saved = getPostWithCommentsById(id);
+        PostWithCommentsCount saved = getPostWithCommentsCountById(id);
         return postMapper.toDto(saved);
     }
 
@@ -93,12 +98,12 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 
-    private PostWithCommentsCount getPostWithCommentsById(Long id) {
-        return repository.findByIdShort(id)
+    private PostWithCommentsCount getPostWithCommentsCountById(Long id) {
+        return repository.findByIdWithCommentsCount(id)
                 .orElseThrow(() -> new PostNotFoundException(id));
     }
 
-    private PostSearchAttribute getSearchAttr(String search) {
+    private PostSearchAttribute parseSearch(String search) {
         String[] split = search.split("\\s+");
         List<String> searchText = new ArrayList<>();
         List<String> searchTag = new ArrayList<>();

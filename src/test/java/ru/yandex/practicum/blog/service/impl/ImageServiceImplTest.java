@@ -6,9 +6,9 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.web.multipart.MultipartFile;
 import ru.yandex.practicum.blog.exception.BlogAppException;
 import ru.yandex.practicum.blog.exception.PostImageNotFoundException;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
  * @created 05.12.2026 - 19:46
  * @project my-blog-back-app
  */
-@SpringJUnitConfig(ImageServiceImpl.class)
+@SpringBootTest(classes = ImageServiceImpl.class)
 class ImageServiceImplTest {
 
     private static final long POST_ID = 17L;

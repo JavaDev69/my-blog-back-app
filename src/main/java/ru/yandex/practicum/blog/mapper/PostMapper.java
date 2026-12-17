@@ -31,6 +31,8 @@ import java.util.List;
         unmappedSourcePolicy = ReportingPolicy.WARN
 )
 public interface PostMapper {
+    int MAX_SHORT_TEXT_SIZE = 128;
+
     @Mapping(target = "commentsCount", constant = "0L")
     PostResponseDto toDto(Post post);
 
@@ -65,10 +67,17 @@ public interface PostMapper {
 
     @Named("toShortText")
     default String toShortText(String text) {
-        if (!StringUtils.hasText(text) || text.length() <= 128) {
+        if (!StringUtils.hasText(text)) {
             return text;
         }
 
-        return text.substring(0, 128).concat("...");
+        int codePointCount = text.codePointCount(0, text.length());
+
+        if (codePointCount <= MAX_SHORT_TEXT_SIZE) {
+            return text;
+        }
+
+        int endIndex = text.offsetByCodePoints(0, MAX_SHORT_TEXT_SIZE);
+        return text.substring(0, endIndex).concat("...");
     }
 }
