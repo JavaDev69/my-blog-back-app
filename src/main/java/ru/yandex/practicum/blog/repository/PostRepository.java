@@ -66,7 +66,7 @@ public interface PostRepository extends ListCrudRepository<Post, Long> {
             SELECT id
             FROM posts
             WHERE id = :postId
-            FOR NO KEY UPDATE
+            FOR UPDATE
             """)
     Optional<Long> lockIdForImageUpdate(@Param("postId") Long postId);
 
